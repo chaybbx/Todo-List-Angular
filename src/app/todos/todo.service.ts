@@ -1,12 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { StoredTodo, StoredTodoData, TodoStorageService } from './todo-storage.service';
+import { TodoStorageService } from './todo-storage.service';
+import type { Todo, TodoData, TodoPriority } from './todo.model';
 
 export type TodoFilter = 'all' | 'active' | 'completed';
 
 @Injectable({ providedIn: 'root' })
 export class TodoService {
   private readonly todoStorage = inject(TodoStorageService);
-  private readonly todoDataState = signal<StoredTodoData>(this.todoStorage.load());
+  private readonly todoDataState = signal<TodoData>(this.todoStorage.load());
   private readonly filterState = signal<TodoFilter>('all');
 
   readonly tabs = computed(() => this.todoDataState().tabs);
@@ -30,7 +31,7 @@ export class TodoService {
     return tasks;
   });
 
-  addTask(title: string): boolean {
+  addTask(title: string, priority: TodoPriority = 'medium'): boolean {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
@@ -39,7 +40,7 @@ export class TodoService {
 
     this.updateActiveTab((tasks) => [
       ...tasks,
-      { id: crypto.randomUUID(), title: trimmedTitle, completed: false },
+      { id: crypto.randomUUID(), title: trimmedTitle, completed: false, priority },
     ]);
     return true;
   }
@@ -52,7 +53,7 @@ export class TodoService {
     );
   }
 
-  editTask(id: string, title: string): boolean {
+  editTask(id: string, title: string, priority: TodoPriority): boolean {
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle || !this.tasks().some((task) => task.id === id)) {
@@ -61,7 +62,7 @@ export class TodoService {
 
     this.updateActiveTab((tasks) =>
       tasks.map((task) =>
-        task.id === id ? { ...task, title: trimmedTitle } : task,
+        task.id === id ? { ...task, title: trimmedTitle, priority } : task,
       ),
     );
     return true;
@@ -128,7 +129,7 @@ export class TodoService {
     }
   }
 
-  private updateActiveTab(changeTasks: (tasks: StoredTodo[]) => StoredTodo[]): void {
+  private updateActiveTab(changeTasks: (tasks: Todo[]) => Todo[]): void {
     const data = this.todoDataState();
     this.updateTodoData({
       ...data,
@@ -138,7 +139,7 @@ export class TodoService {
     });
   }
 
-  private updateTodoData(data: StoredTodoData): void {
+  private updateTodoData(data: TodoData): void {
     this.todoDataState.set(data);
     this.todoStorage.save(data);
   }

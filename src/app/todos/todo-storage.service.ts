@@ -1,27 +1,12 @@
 import { Injectable } from '@angular/core';
 
-export interface StoredTodo {
-  id: string;
-  title: string;
-  completed: boolean;
-}
-
-export interface StoredTodoTab {
-  id: string;
-  name: string;
-  tasks: StoredTodo[];
-}
-
-export interface StoredTodoData {
-  tabs: StoredTodoTab[];
-  activeTabId: string;
-}
+import type { Todo, TodoData, TodoPriority, TodoTab } from './todo.model';
 
 @Injectable({ providedIn: 'root' })
 export class TodoStorageService {
   private readonly storageKey = 'todo-app.tasks';
 
-  load(): StoredTodoData {
+  load(): TodoData {
     try {
       const savedTasks = localStorage.getItem(this.storageKey);
 
@@ -31,19 +16,19 @@ export class TodoStorageService {
 
       const parsedTasks: unknown = JSON.parse(savedTasks);
       if (this.isTodoData(parsedTasks)) {
-        return parsedTasks;
+        return this.normalizeTodoData(parsedTasks);
       }
 
       // Older versions stored tasks as an array, before tabs were available.
       return this.isTodoList(parsedTasks)
-        ? this.createDefaultData(parsedTasks)
+        ? this.createDefaultData(this.normalizeTodoList(parsedTasks))
         : this.createDefaultData();
     } catch {
       return this.createDefaultData();
     }
   }
 
-  save(data: StoredTodoData): void {
+  save(data: TodoData): void {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(data));
     } catch {
@@ -51,8 +36,8 @@ export class TodoStorageService {
     }
   }
 
-  private createDefaultData(tasks: StoredTodo[] = []): StoredTodoData {
-    const defaultTab: StoredTodoTab = {
+  private createDefaultData(tasks: Todo[] = []): TodoData {
+    const defaultTab: TodoTab = {
       id: crypto.randomUUID(),
       name: 'My Tasks',
       tasks,
@@ -61,7 +46,7 @@ export class TodoStorageService {
     return { tabs: [defaultTab], activeTabId: defaultTab.id };
   }
 
-  private isTodoData(value: unknown): value is StoredTodoData {
+  private isTodoData(value: unknown): value is TodoData {
     if (typeof value !== 'object' || value === null) {
       return false;
     }
@@ -85,7 +70,7 @@ export class TodoStorageService {
     );
   }
 
-  private isTodoList(value: unknown): value is StoredTodo[] {
+  private isTodoList(value: unknown): value is Todo[] {
     return (
       Array.isArray(value) &&
       value.every(
@@ -95,8 +80,24 @@ export class TodoStorageService {
           typeof task.id === 'string' &&
           typeof task.title === 'string' &&
           task.title.trim().length > 0 &&
-          typeof task.completed === 'boolean',
+          typeof task.completed === 'boolean' &&
+          (task.priority === undefined || this.isTodoPriority(task.priority)),
       )
     );
+  }
+
+  private isTodoPriority(value: unknown): value is TodoPriority {
+    return value === 'low' || value === 'medium' || value === 'high';
+  }
+
+  private normalizeTodoList(tasks: Todo[]): Todo[] {
+    return tasks.map((task) => ({ ...task, priority: task.priority ?? 'medium' }));
+  }
+
+  private normalizeTodoData(data: TodoData): TodoData {
+    return {
+      ...data,
+      tabs: data.tabs.map((tab) => ({ ...tab, tasks: this.normalizeTodoList(tab.tasks) })),
+    };
   }
 }

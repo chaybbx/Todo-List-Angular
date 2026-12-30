@@ -1,0 +1,176 @@
+<main class="todo-page" aria-labelledby="page-title">
+  <section class="todo-panel">
+    <header class="page-header">
+      <div class="header-copy">
+        <p class="eyebrow">Simple and private</p>
+        <h1 id="page-title">Your tasks</h1>
+        <p class="intro">Tasks are saved in this browser.</p>
+      </div>
+      <aside class="header-note" aria-label="Current task list">
+        <p class="eyebrow">Your focus</p>
+        <p>{{ todoService.tasks().length }} items on your list. Choose one and start.</p>
+      </aside>
+    </header>
+
+    <div class="todo-workspace">
+      <aside class="tab-section" aria-label="Task tabs">
+      <div class="tab-list" role="tablist" aria-label="Task tabs" aria-orientation="vertical">
+        @for (tab of todoService.tabs(); track tab.id) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'tab-' + tab.id"
+            [class.is-selected]="todoService.activeTab()?.id === tab.id"
+            [attr.aria-selected]="todoService.activeTab()?.id === tab.id"
+            (click)="todoService.selectTab(tab.id)"
+          >
+            {{ tab.name }}
+          </button>
+        }
+      </div>
+
+      <form class="add-tab-form" (ngSubmit)="addTab()">
+        <label class="visually-hidden" for="new-tab">New tab name</label>
+        <input
+          id="new-tab"
+          name="newTab"
+          type="text"
+          placeholder="New tab name"
+          autocomplete="off"
+          required
+          [ngModel]="newTabName()"
+          (ngModelChange)="newTabName.set($event)"
+        />
+        <button type="submit">Add tab</button>
+      </form>
+      </aside>
+
+      @if (todoService.activeTab(); as activeTab) {
+      <section class="tab-content" role="tabpanel" [attr.aria-labelledby]="'tab-' + activeTab.id">
+        @if (isRenamingTab()) {
+          <form class="rename-tab-form" (ngSubmit)="saveTabName()">
+            <label class="visually-hidden" for="rename-tab">Rename current tab</label>
+            <input
+              id="rename-tab"
+              name="renameTab"
+              type="text"
+              required
+              [ngModel]="renamedTabName()"
+              (ngModelChange)="renamedTabName.set($event)"
+            />
+            <button type="submit">Save</button>
+            <button type="button" class="text-button" (click)="cancelRenamingTab()">Cancel</button>
+          </form>
+        } @else {
+          <div class="tab-heading">
+            <h2>{{ activeTab.name }}</h2>
+            <div class="tab-actions">
+              <button type="button" class="text-button" (click)="startRenamingTab(activeTab.name)">
+                Rename tab
+              </button>
+              <button
+                type="button"
+                class="text-button delete-button"
+                [disabled]="todoService.tabs().length === 1"
+                (click)="deleteTab()"
+              >
+                Delete tab
+              </button>
+            </div>
+          </div>
+        }
+
+        <form class="add-task-form" (ngSubmit)="addTask()">
+          <label class="visually-hidden" for="new-task">New task</label>
+          <input
+            id="new-task"
+            name="newTask"
+            type="text"
+            placeholder="What needs to be done?"
+            autocomplete="off"
+            required
+            [ngModel]="newTaskTitle()"
+            (ngModelChange)="newTaskTitle.set($event)"
+          />
+          <label class="visually-hidden" for="new-task-priority">New task priority</label>
+          <select id="new-task-priority" name="newTaskPriority" [ngModel]="newTaskPriority()" (ngModelChange)="newTaskPriority.set($event)">
+            @for (priority of priorities; track priority.value) {
+              <option [value]="priority.value">{{ priority.label }} priority</option>
+            }
+          </select>
+          <button type="submit">Add task</button>
+        </form>
+
+        <div class="filters" aria-label="Filter tasks">
+          @for (filter of filters; track filter.value) {
+            <button
+              type="button"
+              [class.is-selected]="todoService.filter() === filter.value"
+              [attr.aria-pressed]="todoService.filter() === filter.value"
+              (click)="todoService.setFilter(filter.value)"
+            >
+              {{ filter.label }}
+            </button>
+          }
+        </div>
+
+        @if (todoService.filteredTasks().length > 0) {
+          <ul class="task-list" aria-label="Tasks">
+            @for (task of todoService.filteredTasks(); track task.id) {
+              <li
+                [class.is-completed]="task.completed"
+                [class.priority-low]="task.priority === 'low'"
+                [class.priority-medium]="task.priority === 'medium'"
+                [class.priority-high]="task.priority === 'high'"
+              >
+                @if (editingTaskId() === task.id) {
+                  <form class="edit-task-form" (ngSubmit)="saveEdit(task.id)">
+                    <label class="visually-hidden" [for]="'edit-' + task.id">Edit task</label>
+                    <input
+                      [id]="'edit-' + task.id"
+                      [name]="'edit-' + task.id"
+                      type="text"
+                      required
+                      [ngModel]="editingTitle()"
+                      (ngModelChange)="editingTitle.set($event)"
+                    />
+                    <label class="visually-hidden" [for]="'priority-' + task.id">Task priority</label>
+                    <select [id]="'priority-' + task.id" [name]="'priority-' + task.id" [ngModel]="editingPriority()" (ngModelChange)="editingPriority.set($event)">
+                      @for (priority of priorities; track priority.value) {
+                        <option [value]="priority.value">{{ priority.label }} priority</option>
+                      }
+                    </select>
+                    <button type="submit">Save</button>
+                    <button type="button" class="text-button" (click)="cancelEditing()">Cancel</button>
+                  </form>
+                } @else {
+                  <div class="task-content">
+                    <input
+                      [id]="'task-' + task.id"
+                      type="checkbox"
+                      [checked]="task.completed"
+                      (change)="todoService.toggleTask(task.id)"
+                    />
+                    <label [for]="'task-' + task.id">{{ task.title }}</label>
+                    <span class="task-priority">{{ task.priority }} priority</span>
+                  </div>
+                  <div class="task-actions">
+                    <button type="button" class="text-button" (click)="startEditing(task.id, task.title, task.priority)">
+                      Edit
+                    </button>
+                    <button type="button" class="text-button delete-button" (click)="todoService.deleteTask(task.id)">
+                      Delete
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-state">No tasks in this view yet.</p>
+        }
+      </section>
+      }
+    </div>
+  </section>
+</main>

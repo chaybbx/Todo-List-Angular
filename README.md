@@ -1,80 +1,80 @@
-# Lightweight TODO App
+# Angular TODO App – Codex Reference
 
-## What this file is
+A small browser-based TODO application that also demonstrates a simple, reusable way to organise an Angular project for Codex.
 
-This is the main guide for people working on or using the project. It explains what the app does, its limits, and the planned work.
+## What the app does
+- Create, edit, complete, and delete tasks.
+- Group tasks into tabs.
+- Filter tasks by all, active, and completed.
+- Save data in the current browser using `localStorage`.
 
-## Why a developer needs it
+There is no backend, account, or cloud synchronisation. Data stays in the browser profile where it was created.
 
-A README lets a new developer understand the project without reading all source files. It reduces repeated questions and gives static-hosting users a clear starting point.
-
-## App goal
-
-Create a fast, simple TODO app that anyone can open from a static hosting site. Each person's tasks stay only in that person's browser. The app does not have accounts, a server, a database, or tracking.
-
-## First release
-
-- Add a task
-- Mark a task as complete or active
-- Edit and delete a task
-- Filter tasks by all, active, or completed
-- Organize tasks into separate tabs
-- Keep tasks after a browser reload with `localStorage`
-
-## Technology choices
-
+## Technology
 - Angular 22
-- Standalone components and strict TypeScript
-- Browser `localStorage` for task data
-- Static production build for Netlify, Vercel, and GitHub Pages
+- TypeScript 6
+- Standalone components
+- Angular signals
+- RxJS
+- Angular CLI unit-test builder with Vitest
 
-## Before development starts
-
-- Node.js `22.22.3` or newer is required for Angular 22.
-- npm must be able to download the Angular 22 packages from the npm registry.
-- After these checks pass, install dependencies with npm and run the app locally.
+Check `package.json` and `package-lock.json` for exact dependency versions.
 
 ## Run locally
 
-```powershell
+Prerequisite: use a Node.js version supported by the installed Angular version. The preferred version is recorded in `.nvmrc`.
+
+```bash
+npm ci
 npm start
 ```
 
-Open the address shown in the terminal. Each browser keeps its own tasks and tabs; publishing the site does not share task data between people.
+## Test and build
 
-## Build for hosting
-
-```powershell
+```bash
+npm test
 npm run build
 ```
 
-Upload the contents of `dist/todo-app/browser`. This is a static site and needs no server, database, environment variables, or secrets.
+Or run both checks:
 
-## Netlify and Vercel
-
-Create a site or project in the provider dashboard and connect your repository manually. Use:
-
-- Build command: `npm run build`
-- Publish/output folder: `dist/todo-app/browser`
-
-Do not add a server-side framework preset. The application is static.
-
-## GitHub Pages
-
-After you create and push a repository manually, build with its repository name as the base path:
-
-```powershell
-npm run build -- --base-href /YOUR-REPOSITORY-NAME/
+```bash
+npm run verify
 ```
 
-Publish the contents of `dist/todo-app/browser` using your preferred manual GitHub Pages method. Replace `YOUR-REPOSITORY-NAME` with the exact repository name. For a custom domain, use `npm run build` without the extra base-href option.
+## Project structure
 
-## Work phases
+```text
+.
+├── .agents/skills/angular-project-workflow/SKILL.md
+├── docs/architecture.md
+├── src/app/todos/          # TODO feature, model, services, and tests
+├── AGENTS.md               # Short, always-applicable project guidance
+└── README.md               # Setup and project introduction
+```
 
-1. Set up the Angular 22 project.
-2. Build task storage, tabs, and task actions.
-3. Build the accessible user interface and filters.
-4. Add focused tests and confirm the production build works.
-5. Document static hosting.
+## Using Codex
 
-Each phase is checked before moving to the next one. No Git commits or GitHub changes are made unless the user later asks for them.
+1. Open this repository root in the Codex VS Code extension or Codex CLI.
+2. Codex uses `AGENTS.md` as repository guidance.
+3. For substantial implementation, bug-fixing, testing, or review work, ask Codex to use `$angular-project-workflow` or let it select the skill when the task clearly matches its description.
+4. Codex should consult `docs/architecture.md` only when the task needs those details.
+
+Example prompt:
+
+> Use `$angular-project-workflow` to add a task priority field. First inspect the existing implementation, explain the change plan, then implement it and run the relevant checks. Do not change unrelated files.
+
+## Why so few Markdown files?
+
+- `AGENTS.md` contains short rules Codex should apply to repository work.
+- `SKILL.md` packages a repeatable workflow and is loaded when relevant.
+- `docs/architecture.md` records project-specific facts that are useful for architecture-related work.
+- `README.md` helps people understand, install, and run the project.
+
+Do not create more documentation unless it answers a real recurring question or records a decision that future contributors need. Keep instructions in one place; avoid copying the same rule into multiple files.
+
+## Reference links
+- [OpenAI Codex documentation](https://developers.openai.com/codex)
+- [OpenAI Codex customization and skills](https://learn.chatgpt.com/docs/customization/overview)
+- [Angular Style Guide](https://angular.dev/style-guide)
+- [Angular version compatibility](https://angular.dev/reference/versions)

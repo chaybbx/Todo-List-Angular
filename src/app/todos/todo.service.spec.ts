@@ -28,7 +28,7 @@ describe('TodoService', () => {
     expect(service.addTask('  Buy milk  ')).toBe(true);
 
     expect(service.tasks()).toHaveLength(1);
-    expect(service.tasks()[0]).toMatchObject({ title: 'Buy milk', completed: false });
+    expect(service.tasks()[0]).toMatchObject({ title: 'Buy milk', completed: false, priority: 'medium' });
     const savedData = JSON.parse(localStorage.getItem('todo-app.tasks') ?? '{}');
     expect(savedData.tabs[0].tasks).toHaveLength(1);
   });
@@ -40,14 +40,15 @@ describe('TodoService', () => {
   });
 
   it('toggles, edits, and deletes a task', () => {
-    service.addTask('Buy milk');
+    service.addTask('Buy milk', 'low');
     const taskId = service.tasks()[0].id;
 
     service.toggleTask(taskId);
     expect(service.tasks()[0].completed).toBe(true);
 
-    expect(service.editTask(taskId, 'Buy oat milk')).toBe(true);
+    expect(service.editTask(taskId, 'Buy oat milk', 'high')).toBe(true);
     expect(service.tasks()[0].title).toBe('Buy oat milk');
+    expect(service.tasks()[0].priority).toBe('high');
 
     service.deleteTask(taskId);
     expect(service.tasks()).toEqual([]);

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TodoStorageService } from './todo-storage.service';
+import type { TodoData } from './todo.model';
 
 const savedValues = new Map<string, string>();
 const testStorage: Storage = {
@@ -25,8 +26,8 @@ describe('TodoStorageService', () => {
   });
 
   it('saves and loads valid tab data', () => {
-    const data = {
-      tabs: [{ id: 'tab-1', name: 'Home', tasks: [{ id: 'task-1', title: 'Buy milk', completed: false }] }],
+    const data: TodoData = {
+      tabs: [{ id: 'tab-1', name: 'Home', tasks: [{ id: 'task-1', title: 'Buy milk', completed: false, priority: 'high' }] }],
       activeTabId: 'tab-1',
     };
 
@@ -45,8 +46,20 @@ describe('TodoStorageService', () => {
 
     expect(data.tabs).toHaveLength(1);
     expect(data.tabs[0].name).toBe('My Tasks');
-    expect(data.tabs[0].tasks).toEqual([{ id: 'task-1', title: 'Buy milk', completed: false }]);
+    expect(data.tabs[0].tasks).toEqual([{ id: 'task-1', title: 'Buy milk', completed: false, priority: 'medium' }]);
     expect(data.activeTabId).toBe(data.tabs[0].id);
+  });
+
+  it('adds a medium priority to existing tab data that has no priority field', () => {
+    localStorage.setItem(
+      'todo-app.tasks',
+      JSON.stringify({
+        tabs: [{ id: 'tab-1', name: 'Home', tasks: [{ id: 'task-1', title: 'Buy milk', completed: false }] }],
+        activeTabId: 'tab-1',
+      }),
+    );
+
+    expect(service.load().tabs[0].tasks[0].priority).toBe('medium');
   });
 
   it('returns an empty default tab when saved data is invalid', () => {

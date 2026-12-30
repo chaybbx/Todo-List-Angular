@@ -1,6 +1,6 @@
 :host {
   color: #1f2937;
-  font-family: Arial, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 .todo-page {
@@ -9,16 +9,43 @@
   min-height: 100dvh;
   padding: clamp(1rem, 3vw, 3rem);
   place-items: center;
-  background: #f3f4f6;
+  background: #f1f5f9;
 }
 
 .todo-panel {
   width: min(100%, 75rem);
   min-height: 38rem;
   padding: clamp(1.5rem, 4vw, 2.5rem);
-  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
   background: #fff;
-  box-shadow: 0 1rem 2.5rem rgb(31 41 55 / 12%);
+  box-shadow: 0 1.25rem 3rem rgb(31 41 55 / 10%);
+}
+
+.todo-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.header-note {
+  box-sizing: border-box;
+  width: min(100%, 18rem);
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: #eef2ff;
+}
+
+.header-note p {
+  margin: 0;
+}
+
+.header-note p + p {
+  margin-top: 0.4rem;
+  color: #4b5563;
 }
 
 .eyebrow {
@@ -54,6 +81,10 @@ h1 {
   gap: 0.75rem;
 }
 
+.rename-tab-form {
+  margin-bottom: 1rem;
+}
+
 .tab-section {
   display: flex;
   min-height: 0;
@@ -76,17 +107,20 @@ h1 {
   width: 100%;
   text-align: left;
   padding: 0.55rem 0.75rem;
-  background: #e5e7eb;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
   color: #374151;
 }
 
 .tab-list button:hover {
-  background: #d1d5db;
+  background: #eef2ff;
 }
 
 .tab-list .is-selected {
-  background: #4f46e5;
-  color: #fff;
+  border-color: #c7d2fe;
+  border-left: 4px solid #4338ca;
+  background: #eef2ff;
+  color: #3730a3;
 }
 
 .tab-content {
@@ -115,8 +149,18 @@ input[type='text'] {
   min-width: 0;
   flex: 1;
   padding: 0.75rem;
-  border: 1px solid #9ca3af;
+  border: 1px solid #cbd5e1;
   border-radius: 0.5rem;
+  font: inherit;
+}
+
+select {
+  max-width: 100%;
+  padding: 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
   font: inherit;
 }
 
@@ -141,7 +185,8 @@ button:disabled {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #f59e0b;
   outline-offset: 2px;
 }
@@ -182,8 +227,21 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(31 41 55 / 8%);
+  border-radius: 0.75rem;
+}
+
+.task-list li.priority-high {
+  background: #fee2e2;
+}
+
+.task-list li.priority-medium {
+  background: #fef3c7;
+}
+
+.task-list li.priority-low {
+  background: #dcfce7;
 }
 
 .task-content,
@@ -195,6 +253,12 @@ input:focus-visible {
 
 .task-content label {
   overflow-wrap: anywhere;
+}
+
+.task-priority {
+  color: #4b5563;
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .is-completed label {
@@ -222,6 +286,29 @@ input:focus-visible {
   border: 0;
 }
 
+@media (max-width: 56rem) {
+  .todo-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .tab-section {
+    padding: 0 0 1rem;
+    border-right: 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .tab-list {
+    max-height: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .tab-list button {
+    width: auto;
+    flex: 1 1 10rem;
+  }
+}
+
 @media (max-width: 36rem) {
   .todo-page {
     padding: 0;
@@ -232,26 +319,11 @@ input:focus-visible {
     border-radius: 0;
   }
 
-  .todo-workspace {
-    grid-template-columns: 1fr;
-  }
-
-  .tab-section {
-    max-height: none;
-    padding: 0 0 1rem;
-    border-right: 0;
-    border-bottom: 1px solid #e5e7eb;
-  }
-
-  .tab-list {
-    max-height: 12rem;
-  }
-
   .task-list li,
+  .add-task-form,
   .edit-task-form,
   .add-tab-form,
   .rename-tab-form {
-    align-items: flex-start;
     flex-direction: column;
   }
 
