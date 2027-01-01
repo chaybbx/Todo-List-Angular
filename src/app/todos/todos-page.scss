@@ -411,6 +411,12 @@ select:focus-visible {
   margin: 0;
 }
 
+.app-footer .app-version {
+  margin-top: 0.25rem;
+  color: #94a3b8;
+  font-size: 0.7rem;
+}
+
 .repository-link {
   display: inline-flex;
   align-items: center;

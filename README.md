@@ -123,3 +123,7 @@ This builds the Angular application and publishes the generated files to GitHub 
 After deployment, verify the result under the repository's **Deployments** section and check the live website.
 
 **Security:** Never commit passwords, API keys, access tokens, credentials, private configuration files or personal information. If a secret is accidentally committed, revoke or rotate it immediately.
+
+## Release version
+
+**Version 3.0.0**
