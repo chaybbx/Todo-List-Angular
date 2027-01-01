@@ -83,3 +83,43 @@ Do not create more documentation unless it answers a real recurring question or 
 - [OpenAI Codex customization and skills](https://learn.chatgpt.com/docs/customization/overview)
 - [Angular Style Guide](https://angular.dev/style-guide)
 - [Angular version compatibility](https://angular.dev/reference/versions)
+
+## 🚀 GitHub Pages Deployment
+
+This project uses `angular-cli-ghpages` to deploy the Angular application to GitHub Pages.
+
+**Important:** Pushing code to `main` does not automatically update the live website. Deployment must be triggered separately.
+
+### Deployment Steps
+
+**1. Push source code to GitHub**
+
+```bash
+git add .
+git commit -m "Updated application"
+git push origin main
+```
+
+**2. Publish the application**
+
+```bash
+ng deploy --base-href=/Todo-List-Angular/
+```
+
+This builds the Angular application and publishes the generated files to GitHub Pages.
+
+### Deployment Details
+
+- **Live URL:** [https://chaybbx.github.io/Todo-List-Angular/](https://chaybbx.github.io/Todo-List-Angular/)
+- **Source branch:** `main`
+- **Deployment branch:** `gh-pages`
+- **Deployment folder:** `/ (root)`
+
+### Remember
+
+- `git push origin main` → Updates source code.
+- `ng deploy` → Builds and publishes the website.
+
+After deployment, verify the result under the repository's **Deployments** section and check the live website.
+
+**Security:** Never commit passwords, API keys, access tokens, credentials, private configuration files or personal information. If a secret is accidentally committed, revoke or rotate it immediately.
