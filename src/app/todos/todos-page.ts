@@ -1,22 +1,27 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TodoService, type TodoFilter } from './todo.service';
 import type { TodoPriority } from './todo.model';
+import { ListOverview } from './list-overview';
 
 @Component({
   selector: 'app-todos-page',
-  imports: [FormsModule],
+  imports: [FormsModule, ListOverview],
   templateUrl: './todos-page.html',
   styleUrl: './todos-page.scss',
 })
 export class TodosPage {
+  @ViewChild('listOverview', { read: ElementRef })
+  private listOverviewElement?: ElementRef<HTMLElement>;
+  @ViewChild('listPanel', { read: ElementRef })
+  private listPanelElement?: ElementRef<HTMLElement>;
+
   protected readonly todoService = inject(TodoService);
   protected readonly newTaskTitle = signal('');
-  protected readonly newTaskPriority = signal<TodoPriority>('medium');
   protected readonly newTabName = signal('');
+  protected readonly isListOpen = signal(false);
   protected readonly editingTaskId = signal<string | null>(null);
   protected readonly editingTitle = signal('');
-  protected readonly editingPriority = signal<TodoPriority>('medium');
   protected readonly priorities: ReadonlyArray<{ label: string; value: TodoPriority }> = [
     { label: 'Low', value: 'low' },
     { label: 'Medium', value: 'medium' },
@@ -31,15 +36,37 @@ export class TodosPage {
   ];
 
   protected addTask(): void {
-    if (this.todoService.addTask(this.newTaskTitle(), this.newTaskPriority())) {
+    if (this.todoService.addTask(this.newTaskTitle())) {
       this.newTaskTitle.set('');
-      this.newTaskPriority.set('medium');
     }
   }
 
   protected addTab(): void {
     if (this.todoService.addTab(this.newTabName())) {
       this.newTabName.set('');
+    }
+  }
+
+  protected openList(id: string): void {
+    this.todoService.selectTab(id);
+    this.isListOpen.set(true);
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() =>
+        this.listPanelElement?.nativeElement
+          .querySelector<HTMLButtonElement>('.back-to-lists')
+          ?.focus(),
+      );
+    }
+  }
+
+  protected closeList(): void {
+    this.isListOpen.set(false);
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() =>
+        this.listOverviewElement?.nativeElement
+          .querySelector<HTMLButtonElement>('[aria-current="page"]')
+          ?.focus(),
+      );
     }
   }
 
@@ -65,14 +92,13 @@ export class TodosPage {
     }
   }
 
-  protected startEditing(id: string, title: string, priority: TodoPriority): void {
+  protected startEditing(id: string, title: string): void {
     this.editingTaskId.set(id);
     this.editingTitle.set(title);
-    this.editingPriority.set(priority);
   }
 
   protected saveEdit(id: string): void {
-    if (this.todoService.editTask(id, this.editingTitle(), this.editingPriority())) {
+    if (this.todoService.editTask(id, this.editingTitle())) {
       this.cancelEditing();
     }
   }
@@ -80,6 +106,5 @@ export class TodosPage {
   protected cancelEditing(): void {
     this.editingTaskId.set(null);
     this.editingTitle.set('');
-    this.editingPriority.set('medium');
   }
 }

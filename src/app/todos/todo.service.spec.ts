@@ -28,7 +28,7 @@ describe('TodoService', () => {
     expect(service.addTask('  Buy milk  ')).toBe(true);
 
     expect(service.tasks()).toHaveLength(1);
-    expect(service.tasks()[0]).toMatchObject({ title: 'Buy milk', completed: false, priority: 'medium' });
+    expect(service.tasks()[0]).toMatchObject({ title: 'Buy milk', completed: false });
     const savedData = JSON.parse(localStorage.getItem('todo-app.tasks') ?? '{}');
     expect(savedData.tabs[0].tasks).toHaveLength(1);
   });
@@ -40,15 +40,14 @@ describe('TodoService', () => {
   });
 
   it('toggles, edits, and deletes a task', () => {
-    service.addTask('Buy milk', 'low');
+    service.addTask('Buy milk');
     const taskId = service.tasks()[0].id;
 
     service.toggleTask(taskId);
     expect(service.tasks()[0].completed).toBe(true);
 
-    expect(service.editTask(taskId, 'Buy oat milk', 'high')).toBe(true);
+    expect(service.editTask(taskId, 'Buy oat milk')).toBe(true);
     expect(service.tasks()[0].title).toBe('Buy oat milk');
-    expect(service.tasks()[0].priority).toBe('high');
 
     service.deleteTask(taskId);
     expect(service.tasks()).toEqual([]);
@@ -88,5 +87,33 @@ describe('TodoService', () => {
     expect(service.deleteActiveTab()).toBe(true);
     expect(service.tabs()).toHaveLength(1);
     expect(service.deleteActiveTab()).toBe(false);
+  });
+
+  it('sets priority on the active tab and applies it to the whole task list', () => {
+    service.addTask('Buy milk');
+    service.setActiveTabPriority('high');
+
+    expect(service.activeTab()?.priority).toBe('high');
+    expect(service.tasks()).toMatchObject([{ title: 'Buy milk', completed: false }]);
+    expect(JSON.parse(localStorage.getItem('todo-app.tasks') ?? '{}').tabs[0].priority).toBe(
+      'high',
+    );
+  });
+
+  it('undoes the most recent task deletion in its original position', () => {
+    service.addTask('First task');
+    service.addTask('Second task');
+    service.addTask('Third task');
+    service.deleteTask(service.tasks()[1].id);
+
+    expect(service.tasks().map((task) => task.title)).toEqual(['First task', 'Third task']);
+    expect(service.canUndoDelete()).toBe(true);
+    expect(service.undoDeleteTask()).toBe(true);
+    expect(service.tasks().map((task) => task.title)).toEqual([
+      'First task',
+      'Second task',
+      'Third task',
+    ]);
+    expect(service.canUndoDelete()).toBe(false);
   });
 });

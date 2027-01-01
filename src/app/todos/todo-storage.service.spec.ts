@@ -27,7 +27,14 @@ describe('TodoStorageService', () => {
 
   it('saves and loads valid tab data', () => {
     const data: TodoData = {
-      tabs: [{ id: 'tab-1', name: 'Home', tasks: [{ id: 'task-1', title: 'Buy milk', completed: false, priority: 'high' }] }],
+      tabs: [
+        {
+          id: 'tab-1',
+          name: 'Home',
+          priority: 'high',
+          tasks: [{ id: 'task-1', title: 'Buy milk', completed: false }],
+        },
+      ],
       activeTabId: 'tab-1',
     };
 
@@ -46,20 +53,52 @@ describe('TodoStorageService', () => {
 
     expect(data.tabs).toHaveLength(1);
     expect(data.tabs[0].name).toBe('My Tasks');
-    expect(data.tabs[0].tasks).toEqual([{ id: 'task-1', title: 'Buy milk', completed: false, priority: 'medium' }]);
+    expect(data.tabs[0].priority).toBe('medium');
+    expect(data.tabs[0].tasks).toEqual([{ id: 'task-1', title: 'Buy milk', completed: false }]);
     expect(data.activeTabId).toBe(data.tabs[0].id);
   });
 
-  it('adds a medium priority to existing tab data that has no priority field', () => {
+  it('moves a shared existing task priority to the tab heading', () => {
     localStorage.setItem(
       'todo-app.tasks',
       JSON.stringify({
-        tabs: [{ id: 'tab-1', name: 'Home', tasks: [{ id: 'task-1', title: 'Buy milk', completed: false }] }],
+        tabs: [
+          {
+            id: 'tab-1',
+            name: 'Home',
+            tasks: [{ id: 'task-1', title: 'Buy milk', completed: false, priority: 'high' }],
+          },
+        ],
         activeTabId: 'tab-1',
       }),
     );
 
-    expect(service.load().tabs[0].tasks[0].priority).toBe('medium');
+    const data = service.load();
+    expect(data.tabs[0].priority).toBe('high');
+    expect(data.tabs[0].tasks[0]).toEqual({ id: 'task-1', title: 'Buy milk', completed: false });
+  });
+
+  it('uses medium for old tabs with mixed task priorities', () => {
+    localStorage.setItem(
+      'todo-app.tasks',
+      JSON.stringify({
+        tabs: [
+          {
+            id: 'tab-1',
+            name: 'Home',
+            tasks: [
+              { id: 'task-1', title: 'Buy milk', completed: false, priority: 'high' },
+              { id: 'task-2', title: 'Walk dog', completed: false, priority: 'low' },
+            ],
+          },
+        ],
+        activeTabId: 'tab-1',
+      }),
+    );
+
+    const tab = service.load().tabs[0];
+    expect(tab.priority).toBe('medium');
+    expect(tab.tasks.every((task) => !('priority' in task))).toBe(true);
   });
 
   it('returns an empty default tab when saved data is invalid', () => {

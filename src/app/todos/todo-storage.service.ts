@@ -21,7 +21,10 @@ export class TodoStorageService {
 
       // Older versions stored tasks as an array, before tabs were available.
       return this.isTodoList(parsedTasks)
-        ? this.createDefaultData(this.normalizeTodoList(parsedTasks))
+        ? this.createDefaultData(
+            this.normalizeTodoList(parsedTasks),
+            this.getTaskListPriority(parsedTasks),
+          )
         : this.createDefaultData();
     } catch {
       return this.createDefaultData();
@@ -36,10 +39,11 @@ export class TodoStorageService {
     }
   }
 
-  private createDefaultData(tasks: Todo[] = []): TodoData {
+  private createDefaultData(tasks: Todo[] = [], priority: TodoPriority = 'medium'): TodoData {
     const defaultTab: TodoTab = {
       id: crypto.randomUUID(),
       name: 'My Tasks',
+      priority,
       tasks,
     };
 
@@ -91,13 +95,37 @@ export class TodoStorageService {
   }
 
   private normalizeTodoList(tasks: Todo[]): Todo[] {
-    return tasks.map((task) => ({ ...task, priority: task.priority ?? 'medium' }));
+    return tasks.map(({ id, title, completed }) => ({ id, title, completed }));
   }
 
   private normalizeTodoData(data: TodoData): TodoData {
     return {
       ...data,
-      tabs: data.tabs.map((tab) => ({ ...tab, tasks: this.normalizeTodoList(tab.tasks) })),
+      tabs: data.tabs.map((tab) => ({
+        id: tab.id,
+        name: tab.name,
+        priority: this.getTabPriority(tab),
+        tasks: this.normalizeTodoList(tab.tasks),
+      })),
     };
+  }
+
+  private getTabPriority(tab: TodoTab): TodoPriority {
+    const savedTab = tab as TodoTab & { priority?: unknown };
+    if (this.isTodoPriority(savedTab.priority)) {
+      return savedTab.priority;
+    }
+
+    return this.getTaskListPriority(tab.tasks);
+  }
+
+  private getTaskListPriority(tasks: Todo[]): TodoPriority {
+    const taskPriorities = tasks
+      .map((task) => (task as Todo & { priority?: unknown }).priority)
+      .filter((priority): priority is TodoPriority => this.isTodoPriority(priority));
+    const firstPriority = taskPriorities[0];
+    return firstPriority && taskPriorities.every((priority) => priority === firstPriority)
+      ? firstPriority
+      : 'medium';
   }
 }

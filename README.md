@@ -3,14 +3,18 @@
 A small browser-based TODO application that also demonstrates a simple, reusable way to organise an Angular project for Codex.
 
 ## What the app does
-- Create, edit, complete, and delete tasks.
-- Group tasks into tabs.
-- Filter tasks by all, active, and completed.
+
+- Organize tasks into named lists and preview each list from overview cards.
+- Create, edit, complete, and delete tasks, with Undo for the most recent deletion in the current session.
+- Set one shared priority for each list.
+- Filter the open list by all, active, and completed tasks.
+- Adapt the layout to the device: two-column list cards on mobile, a 2–3 column overview with a slide-over list on tablets, and a split-pane view on desktop.
 - Save data in the current browser using `localStorage`.
 
 There is no backend, account, or cloud synchronisation. Data stays in the browser profile where it was created.
 
 ## Technology
+
 - Angular 22
 - TypeScript 6
 - Standalone components
@@ -62,7 +66,7 @@ npm run verify
 
 Example prompt:
 
-> Use `$angular-project-workflow` to add a task priority field. First inspect the existing implementation, explain the change plan, then implement it and run the relevant checks. Do not change unrelated files.
+> Use `$angular-project-workflow` to add a shared priority to each task list. First inspect the existing implementation, explain the change plan, then implement it and run the relevant checks. Do not change unrelated files.
 
 ## Why so few Markdown files?
 
@@ -74,6 +78,7 @@ Example prompt:
 Do not create more documentation unless it answers a real recurring question or records a decision that future contributors need. Keep instructions in one place; avoid copying the same rule into multiple files.
 
 ## Reference links
+
 - [OpenAI Codex documentation](https://developers.openai.com/codex)
 - [OpenAI Codex customization and skills](https://learn.chatgpt.com/docs/customization/overview)
 - [Angular Style Guide](https://angular.dev/style-guide)

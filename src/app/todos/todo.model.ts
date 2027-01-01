@@ -5,13 +5,13 @@ export interface Todo {
   id: string;
   title: string;
   completed: boolean;
-  priority: TodoPriority;
 }
 
 /** A named collection of tasks shown as one selectable tab. */
 export interface TodoTab {
   id: string;
   name: string;
+  priority: TodoPriority;
   tasks: Todo[];
 }
 

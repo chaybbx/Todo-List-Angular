@@ -17,6 +17,7 @@ src/
     ├── app.ts
     └── todos/
         ├── todos-page.ts / .html / .scss
+        ├── list-overview.ts / .html / .scss
         ├── todo.model.ts
         ├── todo.service.ts
         ├── todo-storage.service.ts
@@ -27,11 +28,13 @@ Keep related feature code together. Do not create generic `components`, `service
 
 ## Responsibilities and data flow
 
-- `TodosPage` owns page-only interaction state, such as the text currently being edited.
-- `TodoService` owns TODO and tab behaviour, application state, and derived values. Angular signals and `computed` values expose state to the page.
+- `TodosPage` owns page-only interaction state, such as the text currently being edited and whether a list is open in the responsive detail panel.
+- `TodoService` owns task and list behaviour, application state, the most recently deleted task snapshot used by Undo, and derived values. Angular signals and `computed` values expose state to the page.
 - `TodoStorageService` reads and writes the persisted data. It validates parsed browser data before using it and falls back to default data if the stored value is missing or invalid.
 - `todo.model.ts` defines the shared TODO data types.
-- Tasks have low, medium, or high priority. Older saved tasks without a priority are loaded as medium.
+- Each tab has one low, medium, or high priority shared by its task list. During loading, older data with a priority on each task is migrated to the tab: a common task priority is retained, while mixed or missing priorities become medium. Task records no longer store priority.
+- Lists appear as overview cards with task previews. Desktop keeps the selected list beside the overview; tablet opens it in a slide-over; mobile opens it as a full-screen view.
+- Undo restores the most recently deleted task to its original list and position. The undo snapshot is held in memory for the current session and is not persisted.
 
 Typical update flow:
 
